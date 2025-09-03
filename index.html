@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+    <meta name="description" content="Check the strength of your passwords with our interactive tool">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'weak': '#ef4444',
+                        'medium': '#f59e0b',
+                        'strong': '#10b981',
+                        'very-strong': '#059669'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .password-input-container {
+            position: relative;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6b7280;
+        }
+        .strength-meter {
+            transition: all 0.3s ease;
+        }
+        .requirement-item {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <main class="w-full max-w-md bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold text-gray-800 text-center mb-2">Password Strength Checker</h1>
+            <p class="text-gray-600 text-center mb-6">Check how secure your password is</p>
+            
+            <div class="mb-6">
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Enter your password</label>
+                <div class="password-input-container">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                        placeholder="Type your password here"
+                        autocomplete="off"
+                    >
+                    <span class="toggle-password" id="togglePassword">
+                        <i class="far fa-eye"></i>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <div class="flex justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">Password strength</span>
+                    <span id="strengthText" class="text-sm font-semibold">None</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="strengthMeter" class="strength-meter h-2.5 rounded-full" style="width: 0%; background-color: #d1d5db;"></div>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <h2 class="text-sm font-medium text-gray-700 mb-3">Password requirements</h2>
+                <ul class="space-y-2" id="requirementsList">
+                    <li class="requirement-item flex items-center text-sm">
+                        <span class="requirement-icon w-5 h-5 mr-2 rounded-full flex items-center justify-center bg-gray-200 text-gray-200">
+                            <i class="fas fa-check text-xs"></i>
+                        </span>
+                        <span>At least 8 characters</span>
+                    </li>
+                    <li class="requirement-item flex items-center text-sm">
+                        <span class="requirement-icon w-5 h-5 mr-2 rounded-full flex items-center justify-center bg-gray-200 text-gray-200">
+                            <i class="fas fa-check text-xs"></i>
+                        </span>
+                        <span>Contains lowercase letters</span>
+                    </li>
+                    <li class="requirement-item flex items-center text-sm">
+                        <span class="requirement-icon w-5 h-5 mr-2 rounded-full flex items-center justify-center bg-gray-200 text-gray-200">
+                            <i class="fas fa-check text-xs"></i>
+                        </span>
+                        <span>Contains uppercase letters</span>
+                    </li>
+                    <li class="requirement-item flex items-center text-sm">
+                        <span class="requirement-icon w-5 h-5 mr-2 rounded-full flex items-center justify-center bg-gray-200 text-gray-200">
+                            <i class="fas fa-check text-xs"></i>
+                        </span>
+                        <span>Contains numbers</span>
+                    </li>
+                    <li class="requirement-item flex items-center text-sm">
+                        <span class="requirement-icon w-5 h-5 mr-2 rounded-full flex items-center justify-center bg-gray-200 text-gray-200">
+                            <i class="fas fa-check text-xs"></i>
+                        </span>
+                        <span>Contains special characters</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h3 class="text-sm font-medium text-blue-800 mb-2 flex items-center">
+                    <i class="fas fa-shield-alt mr-2"></i> Security Tips
+                </h3>
+                <ul class="text-xs text-blue-600 space-y-1">
+                    <li>• Use a unique password for each account</li>
+                    <li>• Avoid common words and personal information</li>
+                    <li>• Consider using a password manager</li>
+                    <li>• Enable two-factor authentication when available</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // DOM Elements
+        const passwordInput = document.getElementById('password');
+        const togglePassword = document.getElementById('togglePassword');
+        const strengthMeter = document.getElementById('strengthMeter');
+        const strengthText = document.getElementById('strengthText');
+        const requirementsList = document.getElementById('requirementsList');
+        const requirementIcons = requirementsList.querySelectorAll('.requirement-icon');
+        
+        // Password requirements
+        const requirements = [
+            { regex: /.{8,}/, index: 0, message: "At least 8 characters" },
+            { regex: /[a-z]/, index: 1, message: "Contains lowercase letters" },
+            { regex: /[A-Z]/, index: 2, message: "Contains uppercase letters" },
+            { regex: /[0-9]/, index: 3, message: "Contains numbers" },
+            { regex: /[^A-Za-z0-9]/, index: 4, message: "Contains special characters" }
+        ];
+        
+        // Toggle password visibility
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            // Toggle eye icon
+            const icon = this.querySelector('i');
+            if (type === 'text') {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        
+        // Check password strength
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            checkPasswordStrength(password);
+        });
+        
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            let requirementCount = 0;
+            
+            // Check each requirement
+            requirements.forEach(req => {
+                const requirementMet = req.regex.test(password);
+                const icon = requirementIcons[req.index];
+                
+                if (requirementMet) {
+                    icon.classList.remove('bg-gray-200', 'text-gray-200');
+                    icon.classList.add('bg-green-500', 'text-white');
+                    strength += 1;
+                    requirementCount += 1;
+                } else {
+                    icon.classList.remove('bg-green-500', 'text-white');
+                    icon.classList.add('bg-gray-200', 'text-gray-200');
+                }
+            });
+            
+            // Additional strength factors
+            if (password.length > 12) strength += 1;
+            if (password.length > 16) strength += 1;
+            
+            // Calculate strength percentage (0-100)
+            const totalRequirements = requirements.length + 2; // +2 for the length bonuses
+            const strengthPercent = Math.min(100, Math.round((strength / totalRequirements) * 100));
+            
+            // Update strength meter and text
+            updateStrengthMeter(strengthPercent, requirementCount);
+        }
+        
+        function updateStrengthMeter(percent, requirementCount) {
+            // Update meter width and color
+            strengthMeter.style.width = percent + '%';
+            
+            let strengthLevel = '';
+            let colorClass = '';
+            
+            if (percent === 0) {
+                strengthLevel = 'None';
+                colorClass = 'bg-gray-300';
+            } else if (percent < 40) {
+                strengthLevel = 'Weak';
+                colorClass = 'bg-weak';
+            } else if (percent < 70) {
+                strengthLevel = 'Medium';
+                colorClass = 'bg-medium';
+            } else if (percent < 90) {
+                strengthLevel = 'Strong';
+                colorClass = 'bg-strong';
+            } else {
+                strengthLevel = 'Very Strong';
+                colorClass = 'bg-very-strong';
+            }
+            
+            strengthMeter.className = `strength-meter h-2.5 rounded-full ${colorClass}`;
+            strengthText.textContent = strengthLevel;
+            strengthText.className = `text-sm font-semibold ${colorClass.replace('bg-', 'text-')}`;
+        }
+        
+        // Initialize
+        checkPasswordStrength('');
+    </script>
+</body>
+</html>
